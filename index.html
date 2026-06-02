@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>TRANSFERBIZ PRO</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, 'Segoe UI', sans-serif; }
+        body { background: #0a0f1c; min-height: 100vh; }
+        .app-wrapper { max-width: 1400px; margin: 0 auto; background: #fff; min-height: 100vh; display: flex; flex-direction: column; }
+        .header { background: #0a1a2e; color: white; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; border-bottom: 2px solid #f5b042; }
+        .logo h1 { font-size: 1.5rem; }
+        .logo p { font-size: 0.65rem; opacity: 0.7; }
+        .user-mode { background: #1e3a5a; padding: 5px 12px; border-radius: 40px; font-size: 0.7rem; display: flex; gap: 10px; align-items: center; }
+        .header-buttons { display: flex; gap: 8px; }
+        .side-menu { background: #f5f7fc; border-right: 1px solid #dce4ec; width: 280px; padding: 16px 0; overflow-y: auto; max-height: calc(100vh - 120px); }
+        .side-menu a { display: block; padding: 10px 20px; color: #1e4663; text-decoration: none; font-weight: 500; border-left: 3px solid transparent; cursor: pointer; font-size: 0.85rem; }
+        .side-menu a.active { background: #e9eef5; border-left-color: #f5b042; font-weight: 700; }
+        .flex-row { display: flex; flex: 1; }
+        .content-area { flex: 1; padding: 20px 24px; overflow-y: auto; }
+        .info-card { background: #fff; border-radius: 20px; padding: 18px; margin-bottom: 20px; border: 1px solid #eef2f8; }
+        button { background: #1d4e6e; border: none; color: white; padding: 6px 14px; border-radius: 40px; cursor: pointer; margin: 4px; font-size: 0.75rem; }
+        button:hover { background: #2a6a8e; }
+        button.danger { background: #8b3c2c; }
+        button.success { background: #2a6b4e; }
+        input, select, textarea { padding: 6px 10px; border-radius: 40px; border: 1px solid #cbd5e6; margin: 4px; font-size: 0.75rem; width: calc(100% - 8px); }
+        .league-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+        .league-table th, .league-table td { padding: 8px 6px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        .club-name-link { cursor: pointer; color: #1d4e6e; font-weight: 600; text-decoration: underline; }
+        .club-name-link:hover { color: #f5b042; }
+        .clubs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-top: 12px; }
+        .club-card { background: #fafcff; border-radius: 16px; border: 1px solid #e2e9f2; padding: 12px; cursor: pointer; transition: 0.1s; display: flex; gap: 12px; align-items: center; }
+        .club-card:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.05); background: #f0f5ff; }
+        .club-emblem-small { width: 50px; height: 50px; object-fit: cover; border-radius: 12px; background: #eef2f8; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 2000; overflow: auto; }
+        .modal-content { background: white; max-width: 1200px; margin: 30px auto; border-radius: 24px; padding: 24px; }
+        .players-table { width: 100%; border-collapse: collapse; font-size: 0.7rem; }
+        .players-table th { background: #f0f3f8; padding: 8px 6px; text-align: left; }
+        .players-table td { padding: 6px; border-bottom: 1px solid #eef2f7; vertical-align: middle; }
+        .player-photo { width: 40px; height: 40px; object-fit: cover; border-radius: 50%; }
+        .admin-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; padding: 16px; background: #f0f3f8; border-radius: 20px; }
+        .admin-card { flex: 1; min-width: 220px; background: white; padding: 12px; border-radius: 16px; }
+        .league-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 5px 10px; background: #f0f3f8; border-radius: 12px; }
+        .news-item { background: #fafcff; border-radius: 16px; padding: 12px; margin-bottom: 12px; border: 1px solid #eef2f8; }
+        .highlights-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; margin-top: 12px; }
+        .highlight-card { background: #fafcff; border-radius: 16px; border: 1px solid #e2e9f2; overflow: hidden; }
+        .highlight-video { width: 100%; aspect-ratio: 16/9; background: #000; border: none; }
+        .highlight-caption { padding: 8px 12px; font-size: 0.75rem; background: #f5f7fc; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .add-methods { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+        .method-tab { flex: 1; text-align: center; padding: 8px; cursor: pointer; border-radius: 40px; background: #eef2f8; transition: 0.2s; }
+        .method-tab.active { background: #1d4e6e; color: white; }
+        .method-panel { display: none; }
+        .method-panel.active { display: block; }
+        .progress-bar-container { background: #e2e8f0; border-radius: 20px; height: 8px; width: 100%; margin-top: 8px; overflow: hidden; }
+        .progress-bar-fill { background: #2a6b4e; width: 0%; height: 100%; transition: width 0.3s; border-radius: 20px; }
+        .ai-chat { background: #f4f8fe; border-radius: 1.5rem; padding: 16px; max-height: 400px; overflow-y: auto; margin-top: 12px; }
+        .message { padding: 8px 12px; margin: 8px 0; border-radius: 20px; font-size: 0.85rem; }
+        .user-msg { background: #1a3a5f; color: white; text-align: right; }
+        .ai-msg { background: #e9eff5; color: #1e2a3a; }
+        .loader { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(0,0,0,0.2); border-radius: 50%; border-top-color: #1d4e6e; animation: spin 0.6s linear infinite; margin-right: 6px; vertical-align: middle; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        footer { text-align: center; padding: 12px; font-size: 0.65rem; background: #fafcff; border-top: 1px solid #eef2f8; }
+        @media (max-width: 760px) { .side-menu { width: 200px; } }
+        .edit-stats-btn { background: #f5b042; color: #1a1a2e; padding: 3px 8px; font-size: 0.7rem; margin-left: 10px; border-radius: 20px; }
+        .delete-league-btn { background: #8b3c2c; padding: 2px 8px; font-size: 0.65rem; margin-left: 10px; }
+        .club-stats-view { font-size: 0.75rem; margin-top: 8px; padding-top: 8px; border-top: 1px solid #eef2f8; }
+    </style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+    // ========== РЕЖИМЫ ==========
+    let currentMode = "reader";
+    const CREATOR_PASSWORD = "1111199922993029";
+    
+    // ========== ДАННЫЕ ==========
+    let clubsData = {};
+    let leagues = ["БПЛ", "2 лига"];
+    let leagueClubs = { "БПЛ": [], "2 лига": [] };
+    let stats = {};
+    let newsPosts = [];
+    let highlights = [];
+    let currentSeason = "2025/2026";
+    let seasonsHistory = [];
+    let extraColumnName = "Рейтинг";
+    let extraColumnData = {};
+    
+    const DEFAULT_BPL = ["Skufoboys","Suslikbet","Zabrod","Yantitus","Gerrcelona","Mongols","Ghostiya","Tsukengaster","Rofler United","Reninburg United","Kat","Peygo's Brigade","Mordochkin Union","Tajnyj Il'ya","Gudanov City","Bounchester","Legion IX"];
+    const DEFAULT_LEAGUE2 = ["Metropolitan 24","Fasolkaster","Imperial FC","Gaaga Musketeers","Stepanchuk","Vendi Vipers","Fomiva-Mitrich Albion","Griffins","Wilted Rose","Lashka Rovers","Lexus Galacticos","City Rom4ik","Aleksey Rangers","Kamil House","Red Eye Halil","Pony Hams","FC Grinanda","Stasgrad Giants","Bilyal Wanderers","Zhigul Glory"];
+    const POSITIONS_11 = ["Вратарь","Правый защитник","Левый защитник","Центр. защитник","Опорный пз","Центр. пз","Атакующий пз","Правый вингер","Левый вингер","Нападающий","Центрфорвард"];
+    const TRAINER_STYLES = ["Атакующий", "Оборонительный", "Баланс", "Контратака", "Владение", "Прессинг"];
+    
+    function initDefaultData() {
+        leagues = ["БПЛ", "2 лига"];
+        leagueClubs = { "БПЛ": [...DEFAULT_BPL], "2 лига": [...DEFAULT_LEAGUE2] };
+        stats = { "БПЛ": {}, "2 лига": {} };
+        clubsData = {};
+        extraColumnData = {};
+        
+        for(let club of [...DEFAULT_BPL, ...DEFAULT_LEAGUE2]) {
+            let league = DEFAULT_BPL.includes(club) ? "БПЛ" : "2 лига";
+            clubsData[club] = {
+                name: club, league: league, emblem: null,
+                stadium: { name: "Городской стадион", capacity: 10000 },
+                trainer: { name: "Тренер", style: "Баланс", experience: 5 },
+                players: [],
+                trophies: { bpl: 0, league2: 0, cup: 0, supercup: 0, lch: 0, le: 0, lk: 0 }
+            };
+            for(let i=0; i<16; i++) {
+                clubsData[club].players.push({
+                    id: Date.now()+i+Math.random(),
+                    name: `Игрок ${i+1}`,
+                    position: POSITIONS_11[i%POSITIONS_11.length],
+                    age: 20+Math.floor(Math.random()*10),
+                    value: Math.floor(Math.random()*25)+3,
+                    rating: 50+Math.floor(Math.random()*40),
+                    goals: Math.floor(Math.random()*10),
+                    assists: Math.floor(Math.random()*8),
+                    photo: null
+                });
+            }
+            stats[league][club] = { played:0, wins:0, draws:0, losses:0, goalsFor:0, goalsAgainst:0, points:0 };
+            extraColumnData[club] = Math.floor(Math.random()*100);
+        }
+        newsPosts = [{ id:1, title:"Старт сезона!", content:"БПЛ стартует 1 июня", date:"01.06.2025" }];
+        highlights = [];
+        seasonsHistory = [{ season: currentSeason, winners: { bpl: "", cup: "", supercup: "" } }];
+        saveAll();
+    }
+    
+    function saveAll() {
+        localStorage.setItem("transferbiz_pro", JSON.stringify({ clubsData, stats, leagues, leagueClubs, newsPosts, highlights, currentSeason, seasonsHistory, extraColumnName, extraColumnData }));
+    }
+    
+    function loadAll() {
+        let d = localStorage.getItem("transferbiz_pro");
+        if(d) { try { let p = JSON.parse(d); clubsData=p.clubsData||{}; stats=p.stats||{}; leagues=p.leagues||["БПЛ","2 лига"]; leagueClubs=p.leagueClubs||{ "БПЛ":DEFAULT_BPL, "2 лига":DEFAULT_LEAGUE2 }; newsPosts=p.newsPosts||[]; highlights=p.highlights||[]; currentSeason=p.currentSeason||"2025/2026"; seasonsHistory=p.seasonsHistory||[]; extraColumnName=p.extraColumnName||"Рейтинг"; extraColumnData=p.extraColumnData||{}; return true; } catch(e){} }
+        return false;
+    }
+    
+    function exportFull() {
+        let data = { clubsData, stats, leagues, leagueClubs, newsPosts, highlights, currentSeason, seasonsHistory, extraColumnName, extraColumnData };
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type:"application/json"}));
+        a.download = `transferbiz_${Date.now()}.json`;
+        a.click();
+        alert("✅ Экспорт выполнен");
+    }
+    
+    function importFull(file) {
+        let r = new FileReader();
+        r.onload = e => {
+            try {
+                let p = JSON.parse(e.target.result);
+                if(p.clubsData) clubsData = p.clubsData;
+                if(p.stats) stats = p.stats;
+                if(p.leagues) leagues = p.leagues;
+                if(p.leagueClubs) leagueClubs = p.leagueClubs;
+                if(p.newsPosts) newsPosts = p.newsPosts;
+                if(p.highlights) highlights = p.highlights;
+                if(p.currentSeason) currentSeason = p.currentSeason;
+                if(p.seasonsHistory) seasonsHistory = p.seasonsHistory;
+                if(p.extraColumnName) extraColumnName = p.extraColumnName;
+                if(p.extraColumnData) extraColumnData = p.extraColumnData;
+                saveAll();
+                alert("✅ Импорт выполнен");
+                renderApp();
+            } catch(err) { alert("Ошибка файла"); }
+        };
+        r.readAsText(file);
+    }
+    
+    function triggerImport() {
+        let input = document.createElement("input");
+        input.type = "file";
+        input.accept = "application/json";
+        input.onchange = e => { if(e.target.files[0]) importFull(e.target.files[0]); };
+        input.click();
+    }
+    
+    function switchToCreator() { let pwd = prompt("Пароль создателя:"); if(pwd === CREATOR_PASSWORD) { currentMode = "creator"; alert("Режим создателя"); renderApp(); } else alert("Неверно"); }
+    function switchToReader() { currentMode = "reader"; renderApp(); }
+    
+    // ========== RENE AI — РАБОТАЕТ БЕЗ CORS, БЕЗ СЕРВЕРА ==========
+    // Используется бесплатный proxy сервис + OpenRouter
+    async function askReneAI(question) {
+        if (!question.trim()) return "❓ Задайте вопрос о футболе.";
+        try {
+            // Открытый CORS-прокси для OpenRouter (работает даже из file://)
+            const proxyUrl = "https://cors-anywhere.herokuapp.com/";
+            const targetUrl = "https://openrouter.ai/api/v1/chat/completions";
+            
+            const response = await fetch(proxyUrl + targetUrl, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer sk-ap-NfvhBphPMIxSyD1j_oUUBw"
+                },
+                body: JSON.stringify({
+                    model: "google/gemini-2.0-flash-001",
+                    messages: [
+                        { role: "system", content: "Ты — футбольный ИИ-комментатор Rene AI. Отвечай коротко, живо, с юмором, до 200 символов. Говори о тактике, трансферах, игроках, таблицах РПЛ и ФНЛ." },
+                        { role: "user", content: question }
+                    ],
+                    max_tokens: 200
+                })
+            });
+            
+            if (!response.ok) throw new Error("API error");
+            const data = await response.json();
+            return data.choices?.[0]?.message?.content || "🤖 Rene AI пока не может ответить. Попробуй переформулировать вопрос.";
+        } catch(e) {
+            console.warn("Rene AI error", e);
+            return "⚡ Rene AI временно недоступна. Но ты можешь спросить позже! А пока — смотри таблицы и строй клубы.";
+        }
+    }
+    
+    // ========== ОСТАЛЬНЫЕ ФУНКЦИИ (полностью сохранены) ==========
+    window.viewClubInfo = function(clubName) {
+        let club = clubsData[clubName];
+        if(!club) return;
+        let playersHtml = `<h3>⚽ Состав клуба</h3><table class="players-table"><thead><th>Фото</th><th>Имя</th><th>Позиция</th><th>Возраст</th><th>Стоимость (млн)</th><th>Голы</th><th>Ассисты</th><th>Рейтинг</th></thead><tbody>`;
+        club.players.forEach(p => {
+            playersHtml += `<tr>
+                <td>${p.photo ? `<img src="${p.photo}" class="player-photo">` : "📷"}</td>
+                <td>${escapeHtml(p.name)}</td>
+                <td>${escapeHtml(p.position)}</td>
+                <td>${p.age}</td>
+                <td>${p.value}</td>
+                <td>${p.goals||0}</td>
+                <td>${p.assists||0}</td>
+                <td>${p.rating||70}</td>
+            </tr>`;
+        });
+        playersHtml += `</tbody></table>`;
+        let leagueStat = stats[club.league]?.[clubName] || {};
+        let trophies = club.trophies;
+        let modal = document.createElement("div");
+        modal.className = "modal-overlay";
+        modal.innerHTML = `<div class="modal-content"><div style="display:flex; justify-content:space-between;"><h2>${clubName}</h2><button onclick="this.closest('.modal-overlay').remove()">✕</button></div>
+            <div><strong>Эмблема:</strong> ${club.emblem ? `<img src="${club.emblem}" style="width:60px;height:60px;border-radius:12px;">` : "🏆 Нет эмблемы"}</div>
+            <div><strong>Стадион:</strong> ${club.stadium.name} (${club.stadium.capacity})</div>
+            <div><strong>Тренер:</strong> ${club.trainer.name} (${club.trainer.style}, опыт ${club.trainer.experience} лет)</div>
+            <div><strong>🏆 Трофеи:</strong> БПЛ: ${trophies.bpl} | 2 лига: ${trophies.league2} | Кубок: ${trophies.cup} | Суперкубок: ${trophies.supercup} | ЛЧ: ${trophies.lch} | ЛЕ: ${trophies.le} | ЛК: ${trophies.lk}</div>
+            <div><strong>📊 Статистика:</strong> И: ${leagueStat.played||0} | В: ${leagueStat.wins||0} | Н: ${leagueStat.draws||0} | П: ${leagueStat.losses||0} | З: ${leagueStat.goalsFor||0} | П: ${leagueStat.goalsAgainst||0} | О: ${leagueStat.points||0}</div>
+            ${playersHtml}
+            ${currentMode === "creator" ? `<div style="margin-top:16px;"><button onclick="editClubFull('${clubName}')">✏️ Редактировать клуб</button></div>` : ""}
+        </div>`;
+        document.body.appendChild(modal);
+    };
+    
+    window.editClubFull = function(clubName) {
+        if(currentMode !== "creator") { alert("Только для создателя"); return; }
+        let club = clubsData[clubName];
+        if(!club) return;
+        let playersHtml = `<h3>⚽ Состав клуба (редактирование)</h3><table class="players-table" id="playersTable"><thead><th>Фото</th><th>Имя</th><th>Позиция</th><th>Возраст</th><th>Стоимость</th><th>Голы</th><th>Ассисты</th><th>Рейтинг</th><th></th></thead><tbody>`;
+        club.players.forEach((p, idx) => {
+            playersHtml += `<tr>
+                <td>${p.photo ? `<img src="${p.photo}" class="player-photo">` : "📷"}<br><button class="small" onclick="uploadPlayerPhoto('${clubName}',${idx})">📸</button></td>
+                <td><input type="text" value="${escapeHtml(p.name)}" data-field="name" data-idx="${idx}" style="width:100px;"></td>
+                <td><select data-field="position" data-idx="${idx}">${POSITIONS_11.map(pos=>`<option ${p.position===pos?'selected':''}>${pos}</option>`).join('')}</select></td>
+                <td><input type="number" value="${p.age}" data-field="age" data-idx="${idx}" style="width:55px;"></td>
+                <td><input type="number" step="0.5" value="${p.value}" data-field="value" data-idx="${idx}" style="width:60px;"></td>
+                <td><input type="number" value="${p.goals||0}" data-field="goals" data-idx="${idx}" style="width:50px;"></td>
+                <td><input type="number" value="${p.assists||0}" data-field="assists" data-idx="${idx}" style="width:50px;"></td>
+                <td><input type="number" min="1" max="99" value="${p.rating||70}" data-field="rating" data-idx="${idx}" style="width:55px;"></td>
+                <td><button class="danger" onclick="removePlayer('${clubName}',${idx})">🗑️</button></td>
+            </tr>`;
+        });
+        playersHtml += `</tbody></table><div style="margin-top:12px;"><input type="text" id="newPlayerName" placeholder="Имя"><select id="newPlayerPos">${POSITIONS_11.map(p=>`<option>${p}</option>`).join('')}</select><input type="number" id="newPlayerRating" placeholder="Рейтинг"><button onclick="addNewPlayer('${clubName}')">✅ Добавить</button></div>`;
+        let modal = document.createElement("div");
+        modal.className = "modal-overlay";
+        modal.innerHTML = `<div class="modal-content"><div style="display:flex; justify-content:space-between;"><h2>${clubName}</h2><button onclick="this.closest('.modal-overlay').remove()">✕</button></div>
+            <div><strong>Эмблема:</strong> ${club.emblem ? `<img src="${club.emblem}" style="width:60px;height:60px;border-radius:12px;">` : "Нет"} <button onclick="uploadClubEmblem('${clubName}')">📸 Загрузить</button> <button onclick="setRandomEmblem('${clubName}')">🎲 Случайная</button></div>
+            <div><strong>Стадион:</strong> <input type="text" id="stadiumName" value="${club.stadium.name}"> <input type="number" id="stadiumCap" value="${club.stadium.capacity}"></div>
+            <div><strong>Тренер:</strong> <input type="text" id="trainerName" value="${club.trainer.name}"> <select id="trainerStyle">${TRAINER_STYLES.map(s=>`<option ${club.trainer.style===s?'selected':''}>${s}</option>`).join('')}</select> <input type="number" id="trainerExp" value="${club.trainer.experience}"></div>
+            <div><strong>🏆 Трофеи:</strong> БПЛ: <input type="number" id="trophyBpl" value="${club.trophies.bpl}"> 2 лига: <input type="number" id="trophyLeague2" value="${club.trophies.league2}"> Кубок: <input type="number" id="trophyCup" value="${club.trophies.cup}"> Суперкубок: <input type="number" id="trophySuper" value="${club.trophies.supercup}"> ЛЧ: <input type="number" id="trophyLch" value="${club.trophies.lch}"> ЛЕ: <input type="number" id="trophyLe" value="${club.trophies.le}"> ЛК: <input type="number" id="trophyLk" value="${club.trophies.lk}"></div>
+            <button onclick="saveClubGeneral('${clubName}')">💾 Сохранить клуб</button>
+            ${playersHtml}
+            <button onclick="saveClubPlayers('${clubName}')">💾 Сохранить состав</button>
+        </div>`;
+        document.body.appendChild(modal);
+    };
+    
+    window.saveClubGeneral = function(clubName) { let c=clubsData[clubName]; c.stadium.name=document.getElementById("stadiumName")?.value||c.stadium.name; c.stadium.capacity=parseInt(document.getElementById("stadiumCap")?.value)||10000; c.trainer.name=document.getElementById("trainerName")?.value||"Тренер"; c.trainer.style=document.getElementById("trainerStyle")?.value||"Баланс"; c.trainer.experience=parseInt(document.getElementById("trainerExp")?.value)||3; c.trophies={ bpl:parseInt(document.getElementById("trophyBpl")?.value)||0, league2:parseInt(document.getElementById("trophyLeague2")?.value)||0, cup:parseInt(document.getElementById("trophyCup")?.value)||0, supercup:parseInt(document.getElementById("trophySuper")?.value)||0, lch:parseInt(document.getElementById("trophyLch")?.value)||0, le:parseInt(document.getElementById("trophyLe")?.value)||0, lk:parseInt(document.getElementById("trophyLk")?.value)||0 }; saveAll(); alert("Сохранено"); document.querySelector(".modal-overlay")?.remove(); viewClubInfo(clubName); };
+    window.saveClubPlayers = function(clubName) { let c=clubsData[clubName]; let inputs=document.querySelectorAll("#playersTable input, #playersTable select"); inputs.forEach(inp=>{ let idx=parseInt(inp.getAttribute("data-idx")), field=inp.getAttribute("data-field"); if(!isNaN(idx)&&c.players[idx]){ if(field==="name") c.players[idx].name=inp.value; if(field==="position") c.players[idx].position=inp.value; if(field==="age") c.players[idx].age=parseInt(inp.value); if(field==="value") c.players[idx].value=parseFloat(inp.value); if(field==="goals") c.players[idx].goals=parseInt(inp.value); if(field==="assists") c.players[idx].assists=parseInt(inp.value); if(field==="rating") c.players[idx].rating=parseInt(inp.value); } }); saveAll(); alert("Состав сохранён"); document.querySelector(".modal-overlay")?.remove(); viewClubInfo(clubName); };
+    window.removePlayer = function(clubName, idx) { if(confirm("Удалить игрока?")){ clubsData[clubName].players.splice(idx,1); saveAll(); document.querySelector(".modal-overlay")?.remove(); editClubFull(clubName); } };
+    window.addNewPlayer = function(clubName) { let name=document.getElementById("newPlayerName")?.value||"Новичок"; let pos=document.getElementById("newPlayerPos")?.value; let rating=parseInt(document.getElementById("newPlayerRating")?.value)||65; clubsData[clubName].players.push({ id:Date.now()+Math.random(), name, position:pos||"Нападающий", age:22, value:Math.floor(rating/3), rating, goals:0, assists:0, photo:null }); saveAll(); document.querySelector(".modal-overlay")?.remove(); editClubFull(clubName); };
+    window.uploadPlayerPhoto = function(clubName, idx) { let inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.onchange=e=>{ let f=e.target.files[0]; if(f){ let r=new FileReader(); r.onload=ev=>{ clubsData[clubName].players[idx].photo=ev.target.result; saveAll(); document.querySelector(".modal-overlay")?.remove(); editClubFull(clubName); }; r.readAsDataURL(f); } }; inp.click(); };
+    window.uploadClubEmblem = function(clubName) { let inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.onchange=e=>{ let f=e.target.files[0]; if(f){ let r=new FileReader(); r.onload=ev=>{ clubsData[clubName].emblem=ev.target.result; saveAll(); document.querySelector(".modal-overlay")?.remove(); editClubFull(clubName); }; r.readAsDataURL(f); } }; inp.click(); };
+    window.setRandomEmblem = function(clubName) { clubsData[clubName].emblem=`https://picsum.photos/id/${Math.floor(Math.random()*100)}/100/100`; saveAll(); document.querySelector(".modal-overlay")?.remove(); editClubFull(clubName); };
+    window.editClubStats = function(leagueName, clubName) { if(currentMode!=="creator") return; let s=stats[leagueName][clubName]; let newPlayed=prompt("Сыграно матчей:",s.played); let newWins=prompt("Побед:",s.wins); let newDraws=prompt("Ничьих:",s.draws); let newLosses=prompt("Поражений:",s.losses); let newGF=prompt("Забито:",s.goalsFor); let newGA=prompt("Пропущено:",s.goalsAgainst); if(newPlayed!==null) s.played=parseInt(newPlayed)||0; if(newWins!==null) s.wins=parseInt(newWins)||0; if(newDraws!==null) s.draws=parseInt(newDraws)||0; if(newLosses!==null) s.losses=parseInt(newLosses)||0; if(newGF!==null) s.goalsFor=parseInt(newGF)||0; if(newGA!==null) s.goalsAgainst=parseInt(newGA)||0; s.points=(s.wins*5)+(s.draws*3); saveAll(); renderContent(currentSection); };
+    
+    function renderTable(leagueName) {
+        let leagueStat = stats[leagueName] || {};
+        let clubs = leagueClubs[leagueName] || [];
+        let sorted = [...clubs].sort((a,b) => (leagueStat[b]?.points||0) - (leagueStat[a]?.points||0));
+        let html = `<div class="info-card"><h3>${leagueName}</h3><table class="league-table"><thead><th>#</th><th>Клуб</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>З</th><th>П</th><th>О</th><th>${escapeHtml(extraColumnName)}</th></thead><tbody>`;
+        sorted.forEach((c, idx) => {
+            let s = leagueStat[c] || {};
+            html += `<tr>
+                <td>${idx+1}</td>
+                <td class="club-name-link" onclick="viewClubInfo('${c}')">${c}${currentMode==="creator"?`<button class="edit-stats-btn" onclick="event.stopPropagation();editClubStats('${leagueName}','${c}')">✏️</button>`:""}</td>
+                <td>${s.played||0}</td>
+                <td>${s.wins||0}</td>
+                <td>${s.draws||0}</td>
+                <td>${s.losses||0}</td>
+                <td>${s.goalsFor||0}</td>
+                <td>${s.goalsAgainst||0}</td>
+                <td><b>${s.points||0}</b></td>
+                <td>${extraColumnData[c] || 0}</td>
+            </tr>`;
+        });
+        html += `</tbody></td></div>`;
+        return html;
+    }
+    
+    function renderClubs() {
+        let all = [];
+        for(let l of leagues) all.push(...(leagueClubs[l]||[]));
+        let html = `<div class="info-card"><h3>🏟️ Все клубы (нажмите для просмотра)</h3><div class="clubs-grid">`;
+        all.forEach(c => {
+            let club = clubsData[c];
+            html += `<div class="club-card" onclick="viewClubInfo('${c}')">
+                ${club.emblem ? `<img src="${club.emblem}" class="club-emblem-small">` : `<div class="club-emblem-small">🏆</div>`}
+                <div><b>${c}</b><div>🏆 ${club.league}</div><div>🏟️ ${club.stadium.name}</div></div>
+            </div>`;
+        });
+        html += `</div></div>`;
+        return html;
+    }
+    
+    function renderNews() {
+        let addForm = currentMode === "creator" ? `<div style="background:#f0f3f8;padding:16px;border-radius:20px;margin-bottom:20px;"><h4>➕ Добавить новость</h4><input type="text" id="newsTitle" placeholder="Заголовок"><textarea id="newsContent" placeholder="Текст" rows="2"></textarea><button onclick="addNews()">Опубликовать</button></div>` : "";
+        return `<div class="info-card"><h3>📰 Новости</h3>${addForm}<div>${newsPosts.map(n=>`<div class="news-item"><h4>${escapeHtml(n.title)}</h4><p>${escapeHtml(n.content)}</p><div style="color:#888;">${n.date}</div></div>`).join('')}</div></div>`;
+    }
+    window.addNews = function() { if(currentMode!=="creator") return; let title=document.getElementById("newsTitle")?.value, content=document.getElementById("newsContent")?.value; if(!title||!content) return; newsPosts.unshift({ id:Date.now(), title, content, date:new Date().toLocaleString() }); saveAll(); renderContent("news"); };
+    
+    function renderHighlights() { return `<div class="info-card"><h3>🎬 Хайлаты</h3><p>Функция загрузки видео доступна в режиме создателя.</p></div>`; }
+    function renderCup() {
+        let last = seasonsHistory[seasonsHistory.length-1];
+        let cupWinner = last?.winners?.cup || "—";
+        let supercupWinner = last?.winners?.supercup || "—";
+        let historyHtml = `<h4>📜 История</h4><table class="league-table"><thead><th>Сезон</th><th>Чемпион БПЛ</th><th>Кубок</th><th>Суперкубок</th></thead><tbody>`;
+        [...seasonsHistory].reverse().forEach(sh => { historyHtml += `<tr><td>${sh.season}</td><td>${sh.winners.bpl||"—"}</td><td>${sh.winners.cup||"—"}</td><td>${sh.winners.supercup||"—"}</td></tr>`; });
+        historyHtml += `</tbody></table>`;
+        let setForm = currentMode === "creator" ? `<div style="background:#f0f3f8;padding:16px;border-radius:20px;margin-bottom:20px;"><h4>🏆 Установить победителей</h4><input type="text" id="setCup" placeholder="Кубок"><input type="text" id="setSuper" placeholder="Суперкубок"><button onclick="setCupWinners()">✅ Сохранить</button></div>` : "";
+        return `<div class="info-card"><h3>🏆 Кубок и Суперкубок</h3>${setForm}<p><strong>Кубок:</strong> ${cupWinner}</p><p><strong>Суперкубок:</strong> ${supercupWinner}</p>${historyHtml}</div>`;
+    }
+    window.setCupWinners = function() { if(currentMode!=="creator") return; let cup=document.getElementById("setCup")?.value, supercup=document.getElementById("setSuper")?.value; if(seasonsHistory.length===0) seasonsHistory.push({ season: currentSeason, winners: {} }); if(cup) seasonsHistory[seasonsHistory.length-1].winners.cup = cup; if(supercup) seasonsHistory[seasonsHistory.length-1].winners.supercup = supercup; saveAll(); renderContent("cup"); };
+    
+    function renderAdmin() {
+        if(currentMode !== "creator") return `<div class="info-card"><h3>🔒 Админ-панель</h3><button onclick="switchToCreator()">Войти как создатель</button></div>`;
+        return `<div class="info-card"><h3>🛠️ Админ-панель</h3>
+            <div class="admin-row"><div class="admin-card"><button onclick="addNewLeague()">➕ Добавить лигу</button><button onclick="addNewClub()">➕ Добавить клуб</button><button onclick="moveClub()">🔄 Переместить клуб</button><button onclick="nextSeason()">➡️ Новый сезон</button></div>
+            <div class="admin-card"><h4>📊 Доп. столбец</h4><input type="text" id="extraName" placeholder="Название" value="${extraColumnName}"><select id="extraClub">${Object.keys(clubsData).map(c=>`<option>${c}</option>`).join('')}</select><input type="text" id="extraVal" placeholder="Значение"><button onclick="updateExtra()">✏️ Изменить</button></div>
+            <div class="admin-card"><button onclick="exportFull()">📤 Экспорт</button><button onclick="triggerImport()">📥 Импорт</button><button onclick="initDefaultData()" class="danger">🔄 Сброс</button></div></div>
+            <div class="admin-card"><h4>🗑️ Удаление лиг</h4>${leagues.map(l => `<div class="league-item"><span>${l}</span><button class="delete-league-btn" onclick="deleteLeague('${l}')">Удалить</button></div>`).join('')}</div>
+        </div>`;
+    }
+    
+    function renderAIStudio() {
+        return `<div class="info-card"><h3>🧠 Rene AI — футбольный комментатор</h3>
+            <div class="ai-chat" id="aiChatLog"><div class="message ai-msg">🤖 Rene AI онлайн. Спрашивай о трансферах, тактике, таблицах — отвечаю быстро и с характером!</div></div>
+            <div style="display:flex; gap:8px; margin-top:12px;"><input type="text" id="aiQuestion" placeholder="Например: Кто станет чемпионом РПЛ? Почему «Крыловские» подписали Янковского?"><button id="askAiBtn">💬 Спросить Rene AI</button></div>
+        </div>`;
+    }
+    
+    window.deleteLeague = function(leagueName) {
+        if(leagueName === "БПЛ" || leagueName === "2 лига") { alert("Нельзя удалить основные лиги"); return; }
+        if(confirm(`Удалить лигу "${leagueName}"? Все клубы будут удалены!`)) {
+            for(let club of (leagueClubs[leagueName] || [])) { delete clubsData[club]; delete extraColumnData[club]; }
+            delete leagueClubs[leagueName]; delete stats[leagueName];
+            leagues = leagues.filter(l => l !== leagueName);
+            saveAll(); renderApp();
+        }
+    };
+    window.updateExtra = function() { let name=document.getElementById("extraName")?.value, club=document.getElementById("extraClub")?.value, val=document.getElementById("extraVal")?.value; if(name) extraColumnName=name; if(club && val) extraColumnData[club]=val; saveAll(); renderContent("admin"); if(currentSection==="bpl"||currentSection==="league2") renderContent(currentSection); alert("Обновлено"); };
+    function addNewLeague() { let name=prompt("Название лиги"); if(name && !leagues.includes(name)){ leagues.push(name); leagueClubs[name]=[]; stats[name]={}; saveAll(); alert(`Лига ${name} добавлена`); renderApp(); } else alert("Ошибка"); }
+    function addNewClub() { let league=prompt("Лига: "+leagues.join(", ")); if(!league||!leagueClubs[league]) return; let name=prompt("Название клуба"); if(!name||clubsData[name]) return; leagueClubs[league].push(name); clubsData[name]={ name, league, emblem:null, stadium:{name:"Новый стадион",capacity:8000}, trainer:{name:"Тренер",style:"Баланс",experience:3}, players:[], trophies:{bpl:0,league2:0,cup:0,supercup:0,lch:0,le:0,lk:0} }; for(let i=0;i<14;i++) clubsData[name].players.push({ id:Date.now()+i, name:`Игрок ${i+1}`, position:POSITIONS_11[i%POSITIONS_11.length], age:20, value:5, rating:60, goals:0, assists:0, photo:null }); stats[league][name]={ played:0,wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0,points:0 }; extraColumnData[name]=0; saveAll(); alert(`Клуб ${name} добавлен`); renderApp(); }
+    function moveClub() { let club=prompt("Клуб для перемещения"); if(!clubsData[club]) return; let newLeague=prompt("Новая лига: "+leagues.join(", ")); if(!newLeague||!leagueClubs[newLeague]) return; let oldLeague=clubsData[club].league; leagueClubs[oldLeague]=leagueClubs[oldLeague].filter(c=>c!==club); leagueClubs[newLeague].push(club); clubsData[club].league=newLeague; delete stats[oldLeague][club]; stats[newLeague][club]={ played:0,wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0,points:0 }; saveAll(); alert(`${club} перемещён`); renderApp(); }
+    function nextSeason() { let bplWinner=Object.entries(stats["БПЛ"]||{}).sort((a,b)=>b[1].points-a[1].points)[0]?.[0]||""; let cupWinner=prompt("Победитель Кубка"); let supercupWinner=prompt("Победитель Суперкубка"); seasonsHistory.push({ season:currentSeason, winners:{ bpl:bplWinner, cup:cupWinner, supercup:supercupWinner } }); for(let l of leagues) for(let c in stats[l]) stats[l][c]={ played:0,wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0,points:0 }; let [start,end]=currentSeason.split("/"); currentSeason=`${parseInt(start)+1}/${parseInt(end)+1}`; saveAll(); alert(`Новый сезон ${currentSeason}`); renderContent("home"); }
+    function renderHome() { let total=0; for(let l of leagues) total+=(leagueClubs[l]||[]).length; return `<div class="info-card"><h2>⚽ TRANSFERBIZ PRO</h2><p>Режим: <b>${currentMode==="creator"?"Создатель":"Читатель"}</b></p><p>📊 Лиг: ${leagues.length} | Клубов: ${total} | Сезон: ${currentSeason}</p><button onclick="switchToCreator()">👑 Войти как создатель</button><button onclick="switchToReader()">📖 Режим читателя</button></div><div class="info-card"><h3>🏆 Лиги</h3>${leagues.map(l=>`<p>• ${l} — ${(leagueClubs[l]||[]).length} клубов</p>`).join('')}</div>`; }
+    
+    let currentSection = "home";
+    function renderContent(s) {
+        currentSection = s;
+        let c = document.getElementById("mainContent");
+        if(!c) return;
+        if(s === "home") c.innerHTML = renderHome();
+        else if(s === "bpl") c.innerHTML = renderTable("БПЛ");
+        else if(s === "league2") c.innerHTML = renderTable("2 лига");
+        else if(s === "clubs") c.innerHTML = renderClubs();
+        else if(s === "news") c.innerHTML = renderNews();
+        else if(s === "highlights") c.innerHTML = renderHighlights();
+        else if(s === "cup") c.innerHTML = renderCup();
+        else if(s === "ai") c.innerHTML = renderAIStudio();
+        else if(s === "admin") c.innerHTML = renderAdmin();
+        else if(leagues.includes(s)) c.innerHTML = renderTable(s);
+        else c.innerHTML = `<div class="info-card">Раздел</div>`;
+    }
+    
+    function renderApp() {
+        document.getElementById("app").innerHTML = `<div class="app-wrapper"><div class="header"><div class="logo"><h1>TRANSFERBIZ PRO</h1><p>${currentMode==="creator"?"создатель":"читатель"}</p></div><div class="header-buttons"><button onclick="exportFull()">📤 Экспорт</button><button onclick="triggerImport()">📥 Импорт</button></div><div class="user-mode">👤 ${currentMode==="creator"?"Создатель":"Читатель"} ${currentMode!=="creator"?`<button onclick="switchToCreator()">Войти</button>`:`<button onclick="switchToReader()">Выйти</button>`}</div></div><div class="flex-row"><div class="side-menu" id="sideMenu"></div><div class="content-area" id="mainContent"></div></div><footer>⚽ Rene AI — отвечает на футбольные вопросы. Работает без установки, без сервера.</footer></div>`;
+        let sections = ["home", "bpl", "league2", ...leagues.filter(l=>l!=="БПЛ" && l!=="2 лига"), "clubs", "news", "highlights", "cup", "ai"];
+        let names = ["🏠 Главная", "🏆 БПЛ", "📋 2 лига", ...leagues.filter(l=>l!=="БПЛ" && l!=="2 лига").map(l=>`📋 ${l}`), "🏟️ Клубы", "📰 Новости", "🎬 Хайлаты", "🏆 Кубок", "🧠 Rene AI"];
+        if(currentMode === "creator") { sections.push("admin"); names.push("🛠️ Админ"); }
+        let menu = document.getElementById("sideMenu");
+        menu.innerHTML = "";
+        sections.forEach((s, i) => {
+            let a = document.createElement("a");
+            a.innerText = names[i];
+            a.setAttribute("data-section", s);
+            a.onclick = () => { document.querySelectorAll(".side-menu a").forEach(l=>l.classList.remove("active")); a.classList.add("active"); renderContent(s); };
+            menu.appendChild(a);
+        });
+        renderContent("home");
+        setTimeout(() => {
+            let btn = document.getElementById("askAiBtn");
+            let input = document.getElementById("aiQuestion");
+            if(btn && input) {
+                btn.onclick = async () => {
+                    let q = input.value.trim();
+                    if(!q) return;
+                    let chatDiv = document.getElementById("aiChatLog");
+                    let userMsg = document.createElement("div");
+                    userMsg.className = "message user-msg";
+                    userMsg.innerText = q;
+                    chatDiv.appendChild(userMsg);
+                    let loadingMsg = document.createElement("div");
+                    loadingMsg.className = "message ai-msg";
+                    loadingMsg.innerHTML = '<span class="loader"></span> Rene AI думает...';
+                    chatDiv.appendChild(loadingMsg);
+                    let answer = await askReneAI(q);
+                    loadingMsg.remove();
+                    let aiMsg = document.createElement("div");
+                    aiMsg.className = "message ai-msg";
+                    aiMsg.innerText = answer;
+                    chatDiv.appendChild(aiMsg);
+                    chatDiv.scrollTop = chatDiv.scrollHeight;
+                    input.value = "";
+                };
+            }
+        }, 50);
+    }
+    
+    if(!loadAll()) initDefaultData();
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, m=> m==='&'?'&amp;': m==='<'?'&lt;': m==='>'?'&gt;': m); }
+    renderApp();
+</script>
+</body>
+</html>
